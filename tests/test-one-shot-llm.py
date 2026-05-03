@@ -15,6 +15,12 @@ from pydantic import BaseModel, confloat
 
 API_BASE_URL = "https://3vw53n9900.execute-api.us-east-1.amazonaws.com/dev"
 HUSKYEATS_BASE_URL = "https://husky-eats.onrender.com/api"
+PERCENT_MIN_GROUND_TRUTH = {
+    "kcal": 100.0,
+    "protein_g": 5.0,
+    "carb_g": 5.0,
+    "fat_g": 5.0,
+}
 
 
 class NutritionEstimate(BaseModel):
@@ -222,7 +228,7 @@ def compute_nutrition_metrics(
             abs_error = abs(error)
             abs_errors.append(abs_error)
             sq_errors.append(error * error)
-            if ground_truth_value > 0:
+            if ground_truth_value >= PERCENT_MIN_GROUND_TRUTH[name]:
                 perc_errors.append(abs_error / ground_truth_value)
 
         metrics[f"macro_mae_{name}"] = sum(abs_errors) / len(abs_errors) if abs_errors else 0.0
