@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+"""
+Run the one-shot LLM nutrition baseline against the labeler dataset.
+
+From the menumatch repo root:
+
+    source api/venv/bin/activate
+    python tests/test-one-shot-llm.py \
+      --openai-api-token "$OPENAI_API_KEY" \
+      --menumatch-labeler-token "$MENUMATCH_LABELER_TOKEN" \
+      --num-samples 5
+"""
 
 import argparse
 import base64

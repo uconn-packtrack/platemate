@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+"""
+Download MenuMatch Labeler dataset images for local inspection.
+
+From the menumatch repo root:
+
+    source api/venv/bin/activate
+    python scripts/download_labeler_samples.py "$MENUMATCH_LABELER_TOKEN"
+"""
 
 import argparse
 import time
