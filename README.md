@@ -1,70 +1,40 @@
-# MenuMatch 🍽️
+# MenuMatch
 
-**UConn Dining Hall Meal Recognition & Nutrition Estimation**
+MenuMatch estimates nutrition for UConn dining hall plates from one top-down meal photo. The API takes the image plus dining hall context (`dining_hall_id`, `meal`, and `date`), looks up the matching menu through HuskyEats, and returns predicted servings for the foods on the plate.
 
-MenuMatch is a containerized service that takes in a food photo along with context (dining hall, date, time) and outputs:
+The pipeline first asks an OpenAI vision model to classify visible foods against the actual dining hall menu for that meal. It then estimates portions using the image, HuskyEats nutrition metadata, and a volume signal built from CLIPSeg food masks, MiDaS monocular depth, and known plate geometry. If volume estimation fails or looks unreliable, the serving estimator falls back to visual reasoning.
 
-* ✅ Identified menu items on the plate
-* ✅ Estimated portion sizes / servings
-* ✅ Nutritional information per item and in total
+This repo contains the MenuMatch API and evaluation scripts. The separate MenuMatch Labeler project is used to collect labeled plate images for testing and future model improvements.
 
-It is designed to integrate with the **HuskyEats** student app, but can also be run as a standalone API.
-
----
-
-## ⚙️ How It Works
-
-1. **Input**: Image of a meal + context (`location`, `date`, `time`)
-2. **Model**: AI / rule-based algorithm matches food against menu data
-3. **Output**: JSON with food items, serving size estimates, and nutrition
-
----
-
-## 🛠 Tech Stack
-
-* **Containerization**: Docker
-* **Backend**: Python (FastAPI/Flask)
-* **ML / AI**: CLIP-based embeddings, rule-based heuristics for portions
-* **Data**: Daily-scraped UConn Dining menus + nutrition info
-* **Integration**: REST API (for HuskyEats app or standalone use)
-
----
-
-## 🚀 Quick Start
+### API Setup
 
 ```bash
-git clone https://github.com/<org>/menumatch.git
-cd menumatch
-docker build -t menumatch .
-docker run -p 5000:5000 menumatch
+cd api
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+export OPENAI_API_KEY=your_key_here
 ```
 
-Example request:
+### Run The API
 
 ```bash
-curl -X POST -F "image=@meal.jpg" \
-     -F "location=Putnam" \
-     -F "date=2025-02-01" \
-     -F "time=lunch" \
-     http://localhost:5000/analyze
+cd api
+source venv/bin/activate
+export OPENAI_API_KEY=your_key_here
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Example response:
-
-```json
-{
-  "items": [
-    { "name": "Grilled Chicken", "serving_size": "4 oz", "calories": 220 },
-    { "name": "Brown Rice", "serving_size": "1 cup", "calories": 215 }
-  ],
-  "total_nutrition": { "calories": 435 }
-}
+```bash
+curl http://localhost:8000/health
 ```
 
----
+### Call `/predict`
 
-## 🔮 Roadmap
-
-* Improve portion estimation accuracy
-* Support multiple images / angles
-* Integrate directly into HuskyEats app
+```bash
+curl -X POST http://localhost:8000/predict \
+  -F "image=@samples/00b08e320cca48bea4f39a5996621c0e.jpg" \
+  -F "dining_hall_id=16" \
+  -F "meal=lunch" \
+  -F "date=2026-03-31"
+```
